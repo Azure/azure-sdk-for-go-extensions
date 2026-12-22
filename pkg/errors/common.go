@@ -14,7 +14,31 @@ limitations under the License.
 
 package errors
 
-import "strings"
+import (
+	"regexp"
+	"strings"
+)
+
+var vmSizeUnavailableInHardwareClustersPattern = regexp.MustCompile(`(?i)the requested vm size '([^']+)' is not available in the hardware clusters the vm can be allocated in\.`)
+
+// ParseVMSizeUnavailableInHardwareClustersError returns every VM size named in a
+// complete InvalidParameter hardware-cluster availability sentence.
+func ParseVMSizeUnavailableInHardwareClustersError(code, message string) []string {
+	if code != InvalidParameterErrorCode {
+		return nil
+	}
+	matches := vmSizeUnavailableInHardwareClustersPattern.FindAllStringSubmatch(message, -1)
+	if len(matches) == 0 {
+		return nil
+	}
+	vmSizes := make([]string, 0, len(matches))
+	for _, match := range matches {
+		if len(match) == 2 {
+			vmSizes = append(vmSizes, match[1])
+		}
+	}
+	return vmSizes
+}
 
 // Core matching logic - single source of truth
 func isLowPriorityQuotaExceeded(code, message string) bool {

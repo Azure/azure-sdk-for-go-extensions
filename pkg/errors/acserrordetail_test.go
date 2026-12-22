@@ -69,6 +69,48 @@ func TestAllocationFailureOccurredInErrorDetail(t *testing.T) {
 	checkErrorDetails(t, "AllocationFailureOccurredInErrorDetail", testCases, AllocationFailureOccurredInErrorDetail)
 }
 
+func TestVMSizeUnavailableInHardwareClustersOccurredInErrorDetail(t *testing.T) {
+	message := "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in."
+	vmSizeTarget := "vmSize"
+	otherTarget := "storageProfile.diskControllerType"
+	testCases := []errorDetailTestCase{
+		{
+			description: "exact error",
+			errorDetail: armcontainerservice.ErrorDetail{Code: stringPtr("InvalidParameter"), Message: &message, Target: &vmSizeTarget},
+			expected:    true,
+		},
+		{
+			description: "target comparison is case insensitive",
+			errorDetail: armcontainerservice.ErrorDetail{Code: stringPtr("InvalidParameter"), Message: &message, Target: stringPtr("VMSIZE")},
+			expected:    true,
+		},
+		{
+			description: "missing target",
+			errorDetail: armcontainerservice.ErrorDetail{Code: stringPtr("InvalidParameter"), Message: &message},
+			expected:    false,
+		},
+		{
+			description: "wrong target",
+			errorDetail: armcontainerservice.ErrorDetail{Code: stringPtr("InvalidParameter"), Message: &message, Target: &otherTarget},
+			expected:    false,
+		},
+		{
+			description: "sentence prefix is not enough",
+			errorDetail: armcontainerservice.ErrorDetail{
+				Code:    stringPtr("InvalidParameter"),
+				Message: stringPtr("The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated indirectly."),
+				Target:  &vmSizeTarget,
+			},
+			expected: false,
+		},
+	}
+	checkErrorDetails(t, "VMSizeUnavailableInHardwareClustersOccurredInErrorDetail", testCases, VMSizeUnavailableInHardwareClustersOccurredInErrorDetail)
+}
+
+func stringPtr(value string) *string {
+	return &value
+}
+
 func TestOverConstrainedAllocationFailureOccurredInErrorDetail(t *testing.T) {
 	testCases := createSimpleErrorDetailCodeTests(
 		OverconstrainedAllocationRequest,

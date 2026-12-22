@@ -108,6 +108,38 @@ func TestAllocationFailureOccurred(t *testing.T) {
 	checkErrors(t, "AllocationFailureOccurred", testCases, AllocationFailureOccurred)
 }
 
+func TestVMSizeUnavailableInHardwareClustersOccurred(t *testing.T) {
+	message := "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in."
+	testCases := []testCase{
+		{
+			description:   "exact error",
+			responseError: createResponseError("InvalidParameter", http.StatusBadRequest, message),
+			expected:      true,
+		},
+		{
+			description:   "wrapped response error",
+			responseError: fmt.Errorf("creating VM: %w", createResponseError("InvalidParameter", http.StatusBadRequest, message)),
+			expected:      true,
+		},
+		{
+			description:   "wrong code",
+			responseError: createResponseError("BadRequest", http.StatusBadRequest, message),
+			expected:      false,
+		},
+		{
+			description:   "unrelated InvalidParameter",
+			responseError: createResponseError("InvalidParameter", http.StatusBadRequest, "The VM size does not support the requested disk."),
+			expected:      false,
+		},
+		{
+			description:   "sentence prefix is not enough",
+			responseError: createResponseError("InvalidParameter", http.StatusBadRequest, "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated indirectly."),
+			expected:      false,
+		},
+	}
+	checkErrors(t, "VMSizeUnavailableInHardwareClustersOccurred", testCases, VMSizeUnavailableInHardwareClustersOccurred)
+}
+
 func TestOverConstrainedAllocationFailureOccurred(t *testing.T) {
 	testCases := createSimpleErrorCodeTests(
 		OverconstrainedAllocationRequest,

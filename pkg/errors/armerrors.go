@@ -41,7 +41,7 @@ func IsNotFoundErr(err error) bool {
 	return azErr != nil && azErr.StatusCode == http.StatusNotFound
 }
 
-// IsAuthorizationErr is used to determine if we are failing to authenticate to azure, which may be due to expired credentials or missing permissions. 
+// IsAuthorizationErr is used to determine if we are failing to authenticate to azure, which may be due to expired credentials or missing permissions.
 // In either case, retrying the same request will not succeed, and manual intervention is required to fix the underlying issue.
 func IsAuthorizationErr(err error) bool {
 	azErr := IsResponseError(err)
@@ -59,6 +59,16 @@ func ZonalAllocationFailureOccurred(err error) bool {
 func AllocationFailureOccurred(err error) bool {
 	azErr := IsResponseError(err)
 	return azErr != nil && isAllocationFailed(azErr.ErrorCode)
+}
+
+// VMSizeUnavailableInHardwareClustersOccurred reports whether Azure rejected the
+// requested VM size because it is unavailable in the eligible hardware clusters.
+func VMSizeUnavailableInHardwareClustersOccurred(err error) bool {
+	azErr := IsResponseError(err)
+	if azErr == nil {
+		return false
+	}
+	return len(ParseVMSizeUnavailableInHardwareClustersError(azErr.ErrorCode, azErr.Error())) > 0
 }
 
 // OverconstrainedAllocationFailureOccurred communicates if we have failed to allocate a resource that meets constraints specified in the request, and should try another region.
