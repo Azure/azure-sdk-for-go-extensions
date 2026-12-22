@@ -35,6 +35,16 @@ func IsResponseError(err error) *azcore.ResponseError {
 	return nil
 }
 
+// ExtractResponseErrorDetails returns the Azure error code and decoded service message.
+// Empty strings are returned when err does not contain an azcore.ResponseError.
+func ExtractResponseErrorDetails(err error) (string, string) {
+	azErr := IsResponseError(err)
+	if azErr == nil {
+		return "", ""
+	}
+	return azErr.ErrorCode, extractErrorMessage(azErr)
+}
+
 // IsNotFoundErr is used to determine if we are failing to find a resource within azure.
 func IsNotFoundErr(err error) bool {
 	azErr := IsResponseError(err)
@@ -64,11 +74,8 @@ func AllocationFailureOccurred(err error) bool {
 // VMSizeUnavailableInHardwareClustersOccurred reports whether Azure rejected the
 // requested VM size because it is unavailable in the eligible hardware clusters.
 func VMSizeUnavailableInHardwareClustersOccurred(err error) bool {
-	azErr := IsResponseError(err)
-	if azErr == nil {
-		return false
-	}
-	return len(ParseVMSizeUnavailableInHardwareClustersError(azErr.ErrorCode, extractErrorMessage(azErr))) > 0
+	code, message := ExtractResponseErrorDetails(err)
+	return len(ParseVMSizeUnavailableInHardwareClustersError(code, message)) > 0
 }
 
 // OverconstrainedAllocationFailureOccurred communicates if we have failed to allocate a resource that meets constraints specified in the request, and should try another region.

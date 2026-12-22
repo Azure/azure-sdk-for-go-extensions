@@ -163,6 +163,15 @@ func TestVMSizeUnavailableInHardwareClustersOccurredPreservesResponseBody(t *tes
 	assert.Contains(t, NewResponseErrorWrapper(responseError).Error(), "MESSAGE: "+message)
 }
 
+func TestExtractResponseErrorDetails(t *testing.T) {
+	const message = "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in."
+
+	code, extractedMessage := ExtractResponseErrorDetails(fmt.Errorf("creating VM: %w", createResponseError("InvalidParameter", http.StatusBadRequest, message)))
+
+	assert.Equal(t, "InvalidParameter", code)
+	assert.Equal(t, message, extractedMessage)
+}
+
 func TestOverConstrainedAllocationFailureOccurred(t *testing.T) {
 	testCases := createSimpleErrorCodeTests(
 		OverconstrainedAllocationRequest,
