@@ -48,6 +48,16 @@ func TestParseVMSizeUnavailableInHardwareClustersError(t *testing.T) {
 			message: "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated indirectly.",
 		},
 		{
+			name:    "sentence start embedded in another word is not matched",
+			code:    "InvalidParameter",
+			message: "Breathe requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in.",
+		},
+		{
+			name:    "period without a sentence boundary is not matched",
+			code:    "InvalidParameter",
+			message: "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in.example",
+		},
+		{
 			name:    "wrong code",
 			code:    "BadRequest",
 			message: "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in.",

@@ -1,6 +1,7 @@
 package errors
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -138,6 +139,28 @@ func TestVMSizeUnavailableInHardwareClustersOccurred(t *testing.T) {
 		},
 	}
 	checkErrors(t, "VMSizeUnavailableInHardwareClustersOccurred", testCases, VMSizeUnavailableInHardwareClustersOccurred)
+}
+
+func TestVMSizeUnavailableInHardwareClustersOccurredUsesStructuredResponseBody(t *testing.T) {
+	const message = "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in."
+
+	var responseError azcore.ResponseError
+	assert.NoError(t, json.Unmarshal([]byte(`{
+		"errorCode": "InvalidParameter",
+		"statusCode": 400,
+		"errorMessage": "non-contractual rendered error"
+	}`), &responseError))
+	responseError.RawResponse = createResponseError("InvalidParameter", http.StatusBadRequest, message).RawResponse
+
+	assert.True(t, VMSizeUnavailableInHardwareClustersOccurred(&responseError))
+}
+
+func TestVMSizeUnavailableInHardwareClustersOccurredPreservesResponseBody(t *testing.T) {
+	const message = "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in."
+	responseError := createResponseError("InvalidParameter", http.StatusBadRequest, message)
+
+	assert.True(t, VMSizeUnavailableInHardwareClustersOccurred(responseError))
+	assert.Contains(t, NewResponseErrorWrapper(responseError).Error(), "MESSAGE: "+message)
 }
 
 func TestOverConstrainedAllocationFailureOccurred(t *testing.T) {

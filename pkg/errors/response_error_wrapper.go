@@ -3,10 +3,10 @@ package errors
 import (
 	"encoding/json"
 	"fmt"
-	"io"
 	"strings"
 
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
+	"github.com/Azure/azure-sdk-for-go/sdk/azcore/runtime"
 )
 
 var jsonUnescaper = strings.NewReplacer(
@@ -118,9 +118,7 @@ func extractErrorMessage(respErr *azcore.ResponseError) string {
 		return "UNAVAILABLE"
 	}
 
-	// Read the body content once and save it in case we need to use one of the fallback approaches for message extraction
-	respBody := respErr.RawResponse.Body
-	bodyBytes, err := io.ReadAll(respBody)
+	bodyBytes, err := runtime.Payload(respErr.RawResponse)
 	if err != nil {
 		return "UNAVAILABLE"
 	}

@@ -19,7 +19,7 @@ import (
 	"strings"
 )
 
-var vmSizeUnavailableInHardwareClustersPattern = regexp.MustCompile(`(?i)the requested vm size '([^']+)' is not available in the hardware clusters the vm can be allocated in\.`)
+var vmSizeUnavailableInHardwareClustersPattern = regexp.MustCompile(`(?i)\bthe requested vm size '([^']+)' is not available in the hardware clusters the vm can be allocated in\.([[:space:]]|$)`)
 
 // ParseVMSizeUnavailableInHardwareClustersError returns every VM size named in a
 // complete InvalidParameter hardware-cluster availability sentence.
@@ -33,7 +33,7 @@ func ParseVMSizeUnavailableInHardwareClustersError(code, message string) []strin
 	}
 	vmSizes := make([]string, 0, len(matches))
 	for _, match := range matches {
-		if len(match) == 2 {
+		if len(match) == 3 {
 			vmSizes = append(vmSizes, match[1])
 		}
 	}
