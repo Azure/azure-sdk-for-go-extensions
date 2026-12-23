@@ -16,12 +16,17 @@ package errors
 
 import "strings"
 
-const vmSizeUnavailableInHardwareClustersTerm = "is not available in the hardware clusters the VM can be allocated in."
+const (
+	vmSizeUnavailableInHardwareClustersPrefix = "The requested VM size '"
+	vmSizeUnavailableInHardwareClustersTerm   = "is not available in the hardware clusters the VM can be allocated in."
+)
 
 // IsVMSizeUnavailableInHardwareClustersError reports whether code and message match
 // the canonical InvalidParameter hardware-cluster error.
 func IsVMSizeUnavailableInHardwareClustersError(code, message string) bool {
-	return code == InvalidParameterErrorCode && strings.Contains(message, vmSizeUnavailableInHardwareClustersTerm)
+	return code == InvalidParameterErrorCode &&
+		strings.Contains(message, vmSizeUnavailableInHardwareClustersPrefix) &&
+		strings.Contains(message, vmSizeUnavailableInHardwareClustersTerm)
 }
 
 // VMSizeUnavailableInHardwareClustersErrorNamesVMSize reports whether the canonical

@@ -2,44 +2,55 @@ package errors
 
 import "testing"
 
-func TestVMSizeUnavailableInHardwareClustersErrorNamesVMSize(t *testing.T) {
+func TestVMSizeUnavailableInHardwareClustersMatchers(t *testing.T) {
 	tests := []struct {
-		name    string
-		code    string
-		message string
-		vmSize  string
-		want    bool
+		name      string
+		code      string
+		message   string
+		vmSize    string
+		want      bool
+		wantMatch bool
 	}{
 		{
-			name:    "exact error",
-			code:    "InvalidParameter",
-			message: "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in.",
-			vmSize:  "Standard_D4als_v6",
-			want:    true,
+			name:      "exact error",
+			code:      "InvalidParameter",
+			message:   "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in.",
+			vmSize:    "Standard_D4als_v6",
+			want:      true,
+			wantMatch: true,
 		},
 		{
-			name:    "available sizes suffix",
-			code:    "InvalidParameter",
-			message: "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in. The sizes available are: .",
-			vmSize:  "Standard_D4als_v6",
-			want:    true,
+			name:      "available sizes suffix",
+			code:      "InvalidParameter",
+			message:   "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in. The sizes available are: .",
+			vmSize:    "Standard_D4als_v6",
+			want:      true,
+			wantMatch: true,
 		},
 		{
-			name:    "error names another size",
-			code:    "InvalidParameter",
-			message: "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in.",
-			vmSize:  "Standard_D2s_v3",
+			name:      "error names another size",
+			code:      "InvalidParameter",
+			message:   "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in.",
+			vmSize:    "Standard_D2s_v3",
+			wantMatch: true,
 		},
 		{
-			name:    "unrelated mention of attempted size does not combine with another unavailable size",
-			code:    "InvalidParameter",
-			message: "The requested VM size 'Standard_D2s_v3' uses an unsupported disk. The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in.",
-			vmSize:  "Standard_D2s_v3",
+			name:      "unrelated mention of attempted size does not combine with another unavailable size",
+			code:      "InvalidParameter",
+			message:   "The requested VM size 'Standard_D2s_v3' uses an unsupported disk. The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in.",
+			vmSize:    "Standard_D2s_v3",
+			wantMatch: true,
 		},
 		{
 			name:    "sentence prefix is not enough",
 			code:    "InvalidParameter",
 			message: "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated indirectly.",
+			vmSize:  "Standard_D4als_v6",
+		},
+		{
+			name:    "canonical term without requested VM size prefix is not enough",
+			code:    "InvalidParameter",
+			message: "A VM is not available in the hardware clusters the VM can be allocated in.",
 			vmSize:  "Standard_D4als_v6",
 		},
 		{
@@ -58,6 +69,9 @@ func TestVMSizeUnavailableInHardwareClustersErrorNamesVMSize(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
+			if got := IsVMSizeUnavailableInHardwareClustersError(tt.code, tt.message); got != tt.wantMatch {
+				t.Fatalf("IsVMSizeUnavailableInHardwareClustersError() = %t, want %t", got, tt.wantMatch)
+			}
 			if got := VMSizeUnavailableInHardwareClustersErrorNamesVMSize(tt.code, tt.message, tt.vmSize); got != tt.want {
 				t.Fatalf("VMSizeUnavailableInHardwareClustersErrorNamesVMSize() = %t, want %t", got, tt.want)
 			}
