@@ -42,6 +42,12 @@ func TestVMSizeUnavailableInHardwareClustersMatchers(t *testing.T) {
 			wantMatch: true,
 		},
 		{
+			name:    "prefix and term from separate details do not combine",
+			code:    "InvalidParameter",
+			message: "The requested VM size 'Standard_D4als_v6' uses an unsupported disk. Another request is not available in the hardware clusters the VM can be allocated in.",
+			vmSize:  "Standard_D4als_v6",
+		},
+		{
 			name:    "sentence prefix is not enough",
 			code:    "InvalidParameter",
 			message: "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated indirectly.",
