@@ -15,8 +15,6 @@ limitations under the License.
 package errors
 
 import (
-	"strings"
-
 	"github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/containerservice/armcontainerservice/v9"
 )
 
@@ -51,11 +49,11 @@ func AllocationFailureOccurredInErrorDetail(errorDetail armcontainerservice.Erro
 // VMSizeUnavailableInHardwareClustersOccurredInErrorDetail reports whether Azure
 // rejected vmSize because it is unavailable in the eligible hardware clusters.
 func VMSizeUnavailableInHardwareClustersOccurredInErrorDetail(errorDetail armcontainerservice.ErrorDetail) bool {
-	if errorDetail.Target == nil || !strings.EqualFold(*errorDetail.Target, "vmSize") {
+	if errorDetail.Target == nil || *errorDetail.Target != "vmSize" {
 		return false
 	}
 	code, message := extractErrorDetailDetails(errorDetail)
-	return len(ParseVMSizeUnavailableInHardwareClustersError(code, message)) > 0
+	return IsVMSizeUnavailableInHardwareClustersError(code, message)
 }
 
 // OverconstrainedAllocationFailureOccurredInErrorDetail communicates if we have failed to allocate a resource that meets constraints specified in the request, and should try another region.

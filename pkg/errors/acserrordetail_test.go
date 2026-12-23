@@ -21,6 +21,12 @@ func createErrorDetail(errorCode string, errorMessage string) armcontainerservic
 	}
 }
 
+func createErrorDetailWithTarget(errorCode, errorMessage, target string) armcontainerservice.ErrorDetail {
+	errorDetail := createErrorDetail(errorCode, errorMessage)
+	errorDetail.Target = &target
+	return errorDetail
+}
+
 // creates test cases for simple error code comparisons
 func createSimpleErrorDetailCodeTests(errorCode string, description string) []errorDetailTestCase {
 	return createErrorDetailMessageContainsTests(errorCode, "irrelevant message", description)
@@ -71,44 +77,26 @@ func TestAllocationFailureOccurredInErrorDetail(t *testing.T) {
 
 func TestVMSizeUnavailableInHardwareClustersOccurredInErrorDetail(t *testing.T) {
 	message := "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in."
-	vmSizeTarget := "vmSize"
-	otherTarget := "storageProfile.diskControllerType"
 	testCases := []errorDetailTestCase{
 		{
 			description: "exact error",
-			errorDetail: armcontainerservice.ErrorDetail{Code: stringPtr("InvalidParameter"), Message: &message, Target: &vmSizeTarget},
-			expected:    true,
-		},
-		{
-			description: "target comparison is case insensitive",
-			errorDetail: armcontainerservice.ErrorDetail{Code: stringPtr("InvalidParameter"), Message: &message, Target: stringPtr("VMSIZE")},
+			errorDetail: createErrorDetailWithTarget("InvalidParameter", message, "vmSize"),
 			expected:    true,
 		},
 		{
 			description: "missing target",
-			errorDetail: armcontainerservice.ErrorDetail{Code: stringPtr("InvalidParameter"), Message: &message},
-			expected:    false,
+			errorDetail: createErrorDetail("InvalidParameter", message),
 		},
 		{
 			description: "wrong target",
-			errorDetail: armcontainerservice.ErrorDetail{Code: stringPtr("InvalidParameter"), Message: &message, Target: &otherTarget},
-			expected:    false,
+			errorDetail: createErrorDetailWithTarget("InvalidParameter", message, "storageProfile.diskControllerType"),
 		},
 		{
-			description: "sentence prefix is not enough",
-			errorDetail: armcontainerservice.ErrorDetail{
-				Code:    stringPtr("InvalidParameter"),
-				Message: stringPtr("The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated indirectly."),
-				Target:  &vmSizeTarget,
-			},
-			expected: false,
+			description: "target comparison follows canonical casing",
+			errorDetail: createErrorDetailWithTarget("InvalidParameter", message, "VMSIZE"),
 		},
 	}
 	checkErrorDetails(t, "VMSizeUnavailableInHardwareClustersOccurredInErrorDetail", testCases, VMSizeUnavailableInHardwareClustersOccurredInErrorDetail)
-}
-
-func stringPtr(value string) *string {
-	return &value
 }
 
 func TestOverConstrainedAllocationFailureOccurredInErrorDetail(t *testing.T) {

@@ -14,30 +14,21 @@ limitations under the License.
 
 package errors
 
-import (
-	"regexp"
-	"strings"
-)
+import "strings"
 
-var vmSizeUnavailableInHardwareClustersPattern = regexp.MustCompile(`(?i)\bthe requested vm size '([^']+)' is not available in the hardware clusters the vm can be allocated in\.([[:space:]]|$)`)
+const vmSizeUnavailableInHardwareClustersTerm = "is not available in the hardware clusters the VM can be allocated in."
 
-// ParseVMSizeUnavailableInHardwareClustersError returns every VM size named in a
-// complete InvalidParameter hardware-cluster availability sentence.
-func ParseVMSizeUnavailableInHardwareClustersError(code, message string) []string {
-	if code != InvalidParameterErrorCode {
-		return nil
-	}
-	matches := vmSizeUnavailableInHardwareClustersPattern.FindAllStringSubmatch(message, -1)
-	if len(matches) == 0 {
-		return nil
-	}
-	vmSizes := make([]string, 0, len(matches))
-	for _, match := range matches {
-		if len(match) == 3 {
-			vmSizes = append(vmSizes, match[1])
-		}
-	}
-	return vmSizes
+// IsVMSizeUnavailableInHardwareClustersError reports whether code and message match
+// the canonical InvalidParameter hardware-cluster error.
+func IsVMSizeUnavailableInHardwareClustersError(code, message string) bool {
+	return code == InvalidParameterErrorCode && strings.Contains(message, vmSizeUnavailableInHardwareClustersTerm)
+}
+
+// VMSizeUnavailableInHardwareClustersErrorNamesVMSize reports whether the canonical
+// InvalidParameter hardware-cluster error names vmSize.
+func VMSizeUnavailableInHardwareClustersErrorNamesVMSize(code, message, vmSize string) bool {
+	return code == InvalidParameterErrorCode && strings.Contains(message,
+		"The requested VM size '"+vmSize+"' is not available in the hardware clusters the VM can be allocated in.")
 }
 
 // Core matching logic - single source of truth
