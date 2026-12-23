@@ -61,6 +61,13 @@ func AllocationFailureOccurred(err error) bool {
 	return azErr != nil && isAllocationFailed(azErr.ErrorCode)
 }
 
+// VMSizeUnavailableInHardwareClustersOccurred reports whether Azure rejected the
+// requested VM size because it is unavailable in the eligible hardware clusters.
+func VMSizeUnavailableInHardwareClustersOccurred(err error) bool {
+	azErr := IsResponseError(err)
+	return azErr != nil && IsVMSizeUnavailableInHardwareClustersError(azErr.ErrorCode, azErr.Error())
+}
+
 // OverconstrainedAllocationFailureOccurred communicates if we have failed to allocate a resource that meets constraints specified in the request, and should try another region.
 func OverconstrainedAllocationFailureOccurred(err error) bool {
 	azErr := IsResponseError(err)

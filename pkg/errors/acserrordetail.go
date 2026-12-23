@@ -46,6 +46,16 @@ func AllocationFailureOccurredInErrorDetail(errorDetail armcontainerservice.Erro
 	return isAllocationFailed(code)
 }
 
+// VMSizeUnavailableInHardwareClustersOccurredInErrorDetail reports whether Azure
+// rejected vmSize because it is unavailable in the eligible hardware clusters.
+func VMSizeUnavailableInHardwareClustersOccurredInErrorDetail(errorDetail armcontainerservice.ErrorDetail) bool {
+	if errorDetail.Target == nil || *errorDetail.Target != "vmSize" {
+		return false
+	}
+	code, message := extractErrorDetailDetails(errorDetail)
+	return IsVMSizeUnavailableInHardwareClustersError(code, message)
+}
+
 // OverconstrainedAllocationFailureOccurredInErrorDetail communicates if we have failed to allocate a resource that meets constraints specified in the request, and should try another region.
 func OverconstrainedAllocationFailureOccurredInErrorDetail(errorDetail armcontainerservice.ErrorDetail) bool {
 	code, _ := extractErrorDetailDetails(errorDetail)

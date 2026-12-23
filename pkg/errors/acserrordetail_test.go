@@ -21,6 +21,12 @@ func createErrorDetail(errorCode string, errorMessage string) armcontainerservic
 	}
 }
 
+func createErrorDetailWithTarget(errorCode, errorMessage, target string) armcontainerservice.ErrorDetail {
+	errorDetail := createErrorDetail(errorCode, errorMessage)
+	errorDetail.Target = &target
+	return errorDetail
+}
+
 // creates test cases for simple error code comparisons
 func createSimpleErrorDetailCodeTests(errorCode string, description string) []errorDetailTestCase {
 	return createErrorDetailMessageContainsTests(errorCode, "irrelevant message", description)
@@ -67,6 +73,30 @@ func TestAllocationFailureOccurredInErrorDetail(t *testing.T) {
 		"Allocation Failed",
 	)
 	checkErrorDetails(t, "AllocationFailureOccurredInErrorDetail", testCases, AllocationFailureOccurredInErrorDetail)
+}
+
+func TestVMSizeUnavailableInHardwareClustersOccurredInErrorDetail(t *testing.T) {
+	message := "The requested VM size 'Standard_D4als_v6' is not available in the hardware clusters the VM can be allocated in."
+	testCases := []errorDetailTestCase{
+		{
+			description: "exact error",
+			errorDetail: createErrorDetailWithTarget("InvalidParameter", message, "vmSize"),
+			expected:    true,
+		},
+		{
+			description: "missing target",
+			errorDetail: createErrorDetail("InvalidParameter", message),
+		},
+		{
+			description: "wrong target",
+			errorDetail: createErrorDetailWithTarget("InvalidParameter", message, "storageProfile.diskControllerType"),
+		},
+		{
+			description: "target comparison follows canonical casing",
+			errorDetail: createErrorDetailWithTarget("InvalidParameter", message, "VMSIZE"),
+		},
+	}
+	checkErrorDetails(t, "VMSizeUnavailableInHardwareClustersOccurredInErrorDetail", testCases, VMSizeUnavailableInHardwareClustersOccurredInErrorDetail)
 }
 
 func TestOverConstrainedAllocationFailureOccurredInErrorDetail(t *testing.T) {

@@ -11,6 +11,7 @@ const (
 	NicReservedForAnotherVM               = "NicReservedForAnotherVm"
 	SKUNotAvailableErrorCode              = "SkuNotAvailable"
 	InsufficientSubnetSizeErrorCode       = "InsufficientSubnetSize"
+	InvalidParameterErrorCode             = "InvalidParameter"
 
 	// Error search terms
 	LowPriorityQuotaExceededTerm  = "LowPriorityCores"

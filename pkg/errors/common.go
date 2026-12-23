@@ -16,6 +16,44 @@ package errors
 
 import "strings"
 
+const (
+	vmSizeUnavailableInHardwareClustersPrefix = "The requested VM size '"
+	vmSizeUnavailableInHardwareClustersTerm   = "is not available in the hardware clusters the VM can be allocated in."
+)
+
+// IsVMSizeUnavailableInHardwareClustersError reports whether code and message match
+// the canonical InvalidParameter hardware-cluster error.
+func IsVMSizeUnavailableInHardwareClustersError(code, message string) bool {
+	if code != InvalidParameterErrorCode {
+		return false
+	}
+	for {
+		prefix := strings.Index(message, vmSizeUnavailableInHardwareClustersPrefix)
+		if prefix == -1 {
+			return false
+		}
+		remainder := message[prefix+len(vmSizeUnavailableInHardwareClustersPrefix):]
+		end := strings.IndexByte(remainder, '\'')
+		if end == -1 {
+			return false
+		}
+		if strings.HasPrefix(remainder[end+1:], " "+vmSizeUnavailableInHardwareClustersTerm) {
+			return true
+		}
+		message = remainder[end+1:]
+	}
+}
+
+func vmSizeUnavailableInHardwareClustersSentence(vmSize string) string {
+	return vmSizeUnavailableInHardwareClustersPrefix + vmSize + "' " + vmSizeUnavailableInHardwareClustersTerm
+}
+
+// VMSizeUnavailableInHardwareClustersErrorNamesVMSize reports whether the canonical
+// InvalidParameter hardware-cluster error names vmSize.
+func VMSizeUnavailableInHardwareClustersErrorNamesVMSize(code, message, vmSize string) bool {
+	return code == InvalidParameterErrorCode && strings.Contains(message, vmSizeUnavailableInHardwareClustersSentence(vmSize))
+}
+
 // Core matching logic - single source of truth
 func isLowPriorityQuotaExceeded(code, message string) bool {
 	return code == OperationNotAllowed && strings.Contains(message, LowPriorityQuotaExceededTerm)
